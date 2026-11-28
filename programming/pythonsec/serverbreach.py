@@ -1,4 +1,7 @@
 import re
+import json
+import datetime
+
 
 threshold = 3
 
@@ -47,6 +50,7 @@ try:
     file.close()
     print(f"There are {count} lines in the log file")    
     print(f"There are {failed_count} failed words in the log file") 
+    print()
 
     # gives the table for ips and their number of failures      
     print(f" {'ip_address':<17}{'failures':>10}")       
@@ -74,7 +78,26 @@ try:
         for addresses in breached:
             print(addresses)
     else:
-        print("There are no signes of a presence of a breach")        
+        print("There are no signes of a presence of a breach")       
+
+
+
+    # the JSON file 
+    report =  {
+        "ran at" : datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "lines_read": count,
+        "failed_login_lines": failed_count,
+        "threshold": threshold,
+        "failures_per_ip": ip_dict,
+        "flagged_ips": flagged_ips,
+        "possible_breach": breached,
+        "accepted_ips": sorted(accepted_ips),
+    }
+
+    with open("report.json", "w") as f:
+        json.dump(report, f, indent=4)
+    print("Report saved to report.json")
+
 
 
 except FileNotFoundError:
